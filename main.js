@@ -1,3 +1,168 @@
+// Catholicismus First-Load Screen & Background Prefetcher
+(function () {
+    const injectLoader = () => {
+        if (!document.body) return;
+
+        const style = document.createElement("style");
+        style.innerHTML = `
+            #catholicismus-loader {
+                position: fixed;
+                inset: 0;
+                background: radial-gradient(circle at center, #fdfbf7 0%, #f3ead8 100%);
+                color: #5c1a1b;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                z-index: 999999;
+                font-family: Georgia, "Times New Roman", serif;
+                transition: opacity 0.45s ease, visibility 0.45s ease;
+            }
+
+            #catholicismus-loader.fade-out {
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+            }
+
+            .loader-cross {
+                font-size: 2.6rem;
+                color: #b8860b;
+                margin-bottom: 12px;
+                animation: gentlePulse 1.8s infinite ease-in-out;
+            }
+
+            .loader-title {
+                font-size: 1.5rem;
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+                font-weight: bold;
+                color: #5c1a1b;
+                margin-bottom: 6px;
+            }
+
+            .loader-subtitle {
+                font-size: 0.9rem;
+                font-style: italic;
+                color: #7a5c3c;
+                margin-bottom: 20px;
+            }
+
+            .loader-bar-wrap {
+                width: 220px;
+                height: 4px;
+                background: rgba(184, 134, 11, 0.22);
+                border-radius: 4px;
+                overflow: hidden;
+            }
+
+            .loader-bar-fill {
+                height: 100%;
+                width: 0%;
+                background: linear-gradient(90deg, #8b1e1e, #d4af37);
+                transition: width 0.25s ease;
+            }
+
+            @keyframes gentlePulse {
+                0%, 100% { transform: scale(1); opacity: 0.85; }
+                50% { transform: scale(1.08); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        const loader = document.createElement("div");
+        loader.id = "catholicismus-loader";
+        loader.setAttribute("aria-live", "polite");
+        loader.innerHTML = `
+            <div class="loader-cross" aria-hidden="true">&#10013;</div>
+            <div class="loader-title">Catholicismus</div>
+            <div class="loader-subtitle">Eucharistic Miracles, Saints &amp; Sacred Tradition</div>
+            <div class="loader-bar-wrap">
+                <div class="loader-bar-fill" id="catholicismus-bar"></div>
+            </div>
+        `;
+        document.body.prepend(loader);
+
+        const bar = document.getElementById("catholicismus-bar");
+
+        if (sessionStorage.getItem("catholicismus_loaded")) {
+            loader.remove();
+        } else {
+            let progress = 15;
+            if (bar) bar.style.width = progress + "%";
+
+            const tick = setInterval(() => {
+                if (progress < 85) {
+                    progress += Math.random() * 15;
+                    if (bar) bar.style.width = Math.min(progress, 85) + "%";
+                }
+            }, 180);
+
+            const finishLoader = () => {
+                clearInterval(tick);
+                if (bar) bar.style.width = "100%";
+                sessionStorage.setItem("catholicismus_loaded", "true");
+                setTimeout(() => {
+                    if (loader) {
+                        loader.classList.add("fade-out");
+                        setTimeout(() => loader.remove(), 500);
+                    }
+                }, 250);
+            };
+
+            window.addEventListener("load", finishLoader);
+            setTimeout(finishLoader, 4000);
+        }
+    };
+
+    if (document.body) {
+        injectLoader();
+    } else {
+        document.addEventListener("DOMContentLoaded", injectLoader);
+    }
+
+    window.addEventListener("load", () => {
+        const preloadInBackground = () => {
+            // Replace these paths with the exact image filenames in your GitHub repository
+            const extraAssets = [
+                "images/eucharistic-miracles.jpg",
+                "images/saints.jpg",
+                "images/bible-verses.jpg",
+                "images/mother-mary.jpg"
+            ];
+
+            extraAssets.forEach((src) => {
+                const img = new Image();
+                img.decoding = "async";
+                img.src = src;
+            });
+
+            const seen = new Set();
+            document.querySelectorAll("a[href]").forEach((anchor) => {
+                const url = anchor.href;
+                if (
+                    url.startsWith(window.location.origin) &&
+                    !url.includes("#") &&
+                    url !== window.location.href &&
+                    !seen.has(url)
+                ) {
+                    seen.add(url);
+                    const link = document.createElement("link");
+                    link.rel = "prefetch";
+                    link.href = url;
+                    document.head.appendChild(link);
+                }
+            });
+        };
+
+        if ("requestIdleCallback" in window) {
+            requestIdleCallback(preloadInBackground, { timeout: 2000 });
+        } else {
+            setTimeout(preloadInBackground, 400);
+        }
+    });
+})();
+
 (function() {
     const script = document.createElement('script');
     script.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
@@ -162,5 +327,3 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     });
 });
-
-                                                               
