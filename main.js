@@ -3,6 +3,8 @@
     const injectLoader = () => {
         if (!document.body) return;
 
+        sessionStorage.removeItem("catholicismus_loaded");
+
         const style = document.createElement("style");
         style.innerHTML = `
             #catholicismus-loader {
@@ -85,34 +87,30 @@
 
         const bar = document.getElementById("catholicismus-bar");
 
-        if (sessionStorage.getItem("catholicismus_loaded")) {
-            loader.remove();
-        } else {
-            let progress = 15;
-            if (bar) bar.style.width = progress + "%";
+        let progress = 15;
+        if (bar) bar.style.width = progress + "%";
 
-            const tick = setInterval(() => {
-                if (progress < 85) {
-                    progress += Math.random() * 15;
-                    if (bar) bar.style.width = Math.min(progress, 85) + "%";
+        const tick = setInterval(() => {
+            if (progress < 85) {
+                progress += Math.random() * 15;
+                if (bar) bar.style.width = Math.min(progress, 85) + "%";
+            }
+        }, 180);
+
+        const finishLoader = () => {
+            clearInterval(tick);
+            if (bar) bar.style.width = "100%";
+            sessionStorage.setItem("catholicismus_loaded", "true");
+            setTimeout(() => {
+                if (loader) {
+                    loader.classList.add("fade-out");
+                    setTimeout(() => loader.remove(), 500);
                 }
-            }, 180);
+            }, 250);
+        };
 
-            const finishLoader = () => {
-                clearInterval(tick);
-                if (bar) bar.style.width = "100%";
-                sessionStorage.setItem("catholicismus_loaded", "true");
-                setTimeout(() => {
-                    if (loader) {
-                        loader.classList.add("fade-out");
-                        setTimeout(() => loader.remove(), 500);
-                    }
-                }, 250);
-            };
-
-            window.addEventListener("load", finishLoader);
-            setTimeout(finishLoader, 4000);
-        }
+        window.addEventListener("load", finishLoader);
+        setTimeout(finishLoader, 4000);
     };
 
     if (document.body) {
