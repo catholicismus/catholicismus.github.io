@@ -3,8 +3,6 @@
     const injectLoader = () => {
         if (!document.body) return;
 
-        sessionStorage.removeItem("catholicismus_loaded");
-
         const style = document.createElement("style");
         style.innerHTML = `
             #catholicismus-loader {
@@ -16,7 +14,7 @@
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
-                z-index: 999999;
+                z-index: 2000000;
                 font-family: Georgia, "Times New Roman", serif;
                 transition: opacity 0.45s ease, visibility 0.45s ease;
             }
@@ -86,7 +84,6 @@
         document.body.prepend(loader);
 
         const bar = document.getElementById("catholicismus-bar");
-
         let progress = 15;
         if (bar) bar.style.width = progress + "%";
 
@@ -100,7 +97,6 @@
         const finishLoader = () => {
             clearInterval(tick);
             if (bar) bar.style.width = "100%";
-            sessionStorage.setItem("catholicismus_loaded", "true");
             setTimeout(() => {
                 if (loader) {
                     loader.classList.add("fade-out");
@@ -109,14 +105,18 @@
             }, 250);
         };
 
-        window.addEventListener("load", finishLoader);
-        setTimeout(finishLoader, 4000);
+        if (document.readyState === "complete") {
+            finishLoader();
+        } else {
+            window.addEventListener("load", finishLoader, { once: true });
+            setTimeout(finishLoader, 4000);
+        }
     };
 
     if (document.body) {
         injectLoader();
     } else {
-        document.addEventListener("DOMContentLoaded", injectLoader);
+        document.addEventListener("DOMContentLoaded", injectLoader, { once: true });
     }
 
     window.addEventListener("load", () => {
