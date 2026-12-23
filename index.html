@@ -43,74 +43,7 @@
 <script src="main.js" defer></script>
 <body style="font-family: 'Georgia', serif; background-color: #a31a1a; margin: 0; padding: 0; color: #fff;">
 
-   <!-- Catholicismus Top Merry Christmas Banner (for christmas2026.html) -->
-<div id="xmas-top-banner" role="region" aria-label="Merry Christmas">
-  <span class="xmas-top-text">🎄 Merry Christmas! Peace, joy, and the holiness of Jesus fill your home.</span>
-  <div class="xmas-top-actions">
-    <button type="button" id="xmas-top-voice">Voice</button>
-    <button type="button" id="xmas-top-close" aria-label="Dismiss banner">✕</button>
-  </div>
-</div>
 
-<style>
-  #xmas-top-banner {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 1000005;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: max(8px, env(safe-area-inset-top)) 14px 8px;
-    background: linear-gradient(90deg, #5c1a1b, #9c1f23, #145232, #9c1f23, #5c1a1b);
-    color: #fff6dc;
-    border-bottom: 2px solid #d4af37;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(0.78rem, 2.8vw, 0.95rem);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-  }
-  .xmas-top-actions { display: flex; gap: 6px; flex-shrink: 0; }
-  #xmas-top-banner button {
-    background: #5c1a1b;
-    color: #fff3cc;
-    border: 1.5px solid #d4af37;
-    border-radius: 999px;
-    padding: 3px 10px;
-    font-family: inherit;
-    font-size: 0.75rem;
-    cursor: pointer;
-  }
-</style>
-
-<script>
-  (function () {
-    const banner = document.getElementById("xmas-top-banner");
-    const voiceBtn = document.getElementById("xmas-top-voice");
-    const closeBtn = document.getElementById("xmas-top-close");
-    if (!banner) return;
-
-    voiceBtn?.addEventListener("click", (e) => {
-      e.stopPropagation();
-      try {
-        if ("speechSynthesis" in window) {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance("Merry Christmas! Peace, joy, and the holiness of Jesus fill your home.");
-          u.rate = 0.96;
-          window.speechSynthesis.speak(u);
-        }
-      } catch (_) {}
-    });
-
-    closeBtn?.addEventListener("click", (e) => {
-      e.stopPropagation();
-      banner.remove();
-    });
-  })();
-</script>
-
-    
     <div style="text-align: center; padding: 20px; background-color: #630e10; border-bottom: 5px solid #d4af37;">
         <img src="velasquez-coronacion-Copy.jpg" alt="Home Image" style="width: 100%; max-width: 250px; height: auto;">
         <h1 style="margin: 10px 0; color: #d4af37;">CATHOLICISM</h1>
