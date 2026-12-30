@@ -1,3 +1,18 @@
+(function() {
+    const iconLinks = [
+        { rel: 'icon', href: 'https://catholicismus.github.io/favicon.ico', sizes: 'any' },
+        { rel: 'icon', type: 'image/png', href: 'https://catholicismus.github.io/favicon.png', sizes: '48x48' },
+        { rel: 'apple-touch-icon', href: 'https://catholicismus.github.io/favicon.png' }
+    ];
+
+    iconLinks.forEach(attrs => {
+        const link = document.createElement('link');
+        Object.keys(attrs).forEach(key => link.setAttribute(key, attrs[key]));
+        document.head.appendChild(link);
+    });
+})();
+
+// ... leave all your existing main.js code below this line unchanged ...
 // Catholicismus First-Load Screen & Background Prefetcher
 (function () {
     const injectLoader = () => {
