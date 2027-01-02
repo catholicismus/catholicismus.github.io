@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="security.js"></script>
+    <title>Catholicismus - Eucharistic Miracle HTML Generator</title>
+    <!-- Tailwind CSS for clean, responsive layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="main.js" defer></script>
+    <style>
+        :root {
+            --maroon: #630e10;
+            --gold: #d4af37;
+            --crimson: #a31a1a;
+            --parchment: #f4f1ea;
+        }
+        body {
+            font-family: Georgia, "Times New Roman", serif;
+            background-color: var(--parchment);
+            color: #333;
+        }
+        .theme-header {
+            background-color: var(--maroon);
+            border-bottom: 5px solid var(--gold);
+        }
+        .theme-btn {
+            background-color: var(--maroon);
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            transition: all 0.2s ease;
+        }
+        .theme-btn:hover {
+            background-color: #7c1417;
+            transform: translateY(-1px);
+        }
+        .theme-btn-secondary {
+            background-color: #fff;
+            color: var(--maroon);
+            border: 2px solid var(--maroon);
+            transition: all 0.2s ease;
+        }
+        .theme-btn-secondary:hover {
+            background-color: #fdf6e7;
+        }
+        .section-card {
+            background-color: #fff;
+            border: 1px solid #dfd7c8;
+            border-left: 4px solid var(--crimson);
+        }
+        .code-output {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            background-color: #1e1b18;
+            color: #f8f5ec;
+        }
+        .tab-active {
+            background-color: var(--maroon);
+            color: var(--gold);
+            border-color: var(--maroon);
+        }
+        .tab-inactive {
+            background-color: #efeae0;
+            color: #5a4b3c;
+            border-color: #d6cbb8;
+        }
+        .fmt-btn {
+            background-color: #f4f1ea;
+            color: #630e10;
+            border: 1px solid #d6cbb8;
+            font-family: ui-sans-serif, system-ui, sans-serif;
+            transition: background-color 0.15s ease;
+        }
+        .fmt-btn:hover {
+            background-color: #e8dfd0;
+        }
+        /* Subtle toast animation */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translate(-50%, 10px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .toast {
+            animation: fadeInUp 0.25s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="theme-header text-center py-6 px-4 text-white shadow-md">
+        <div class="max-w-6xl mx-auto">
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-wide" style="color: #d4af37;">
+                ✝ Eucharistic Miracle HTML Generator For Catholicismus
+            </h1>
+            <p class="mt-2 text-sm sm:text-base text-amber-100/90">
+                Create ready-to-upload pages for <strong>catholicismus.github.io</strong> — no coding required!
+            </p>
+        </div>
+    </header>
+
+    <!-- Main Two-Column Responsive Workspace -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN: Form Inputs -->
+        <section class="lg:col-span-6 bg-white rounded-xl shadow-md border border-[#ddd4c5] p-5 sm:p-6">
+            <div class="flex items-center justify-between border-b border-[#e5dec9] pb-3 mb-5">
+                <h2 class="text-xl font-bold" style="color: #630e10;">1. Enter Miracle Details</h2>
+                <button type="button" id="loadExampleBtn" class="text-xs sm:text-sm underline font-sans text-[#a31a1a] hover:text-[#630e10] cursor-pointer">
+                    Load Example
+                </button>
+            </div>
+
+            <form id="generatorForm" class="space-y-5">
+
+                <!-- Miracle Name (Required) -->
+                <div>
+                    <label for="miracleName" class="block font-bold text-sm sm:text-base mb-1" style="color: #630e10;">
+                        Eucharistic Miracle Name <span class="text-red-700">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="miracleName"
+                        required
+                        placeholder="e.g., Cuilapa, 2026 or Lanciano, 750"
+                        class="w-full px-3.5 py-2.5 border border-[#cfc5b4] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#d4af37] text-base"
+                    >
+                    <p class="text-xs text-gray-500 mt-1 font-sans">
+                        This becomes the page title, main banner heading, and suggested <code>.html</code> filename.
+                    </p>
+                </div>
+
+                <!-- Dynamic Image Filenames + Alt Text + Local File Upload -->
+                <div class="section-card rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="block font-bold text-sm sm:text-base" style="color: #630e10;">
+                            Images <span class="text-xs font-normal text-gray-500 font-sans">(Filename, Alt Text &amp; Optional Upload)</span>
+                        </label>
+                    </div>
+                    <p class="text-xs text-gray-600 mb-3 font-sans">
+                        Enter a filename (e.g., <code>cuilapa.jpg</code>) or upload a local image to auto-fill its name and preview it live. Exported HTML always uses the filename.
+                    </p>
+
+                    <div id="imageList" class="space-y-3">
+                        <!-- Dynamic image input rows injected here -->
+                    </div>
+
+                    <button
+                        type="button"
+                        id="addImageBtn"
+                        class="mt-3 inline-flex items-center gap-1.5 text-sm font-bold px-3.5 py-2 rounded-lg theme-btn-secondary font-sans cursor-pointer"
+                    >
+                        + Add Another Image Name
+                    </button>
+                </div>
+
+                <!-- Main Section 1 (Heading + Description) -->
+                <div class="section-card rounded-lg p-4 space-y-3">
+                    <h3 class="font-bold text-sm sm:text-base" style="color: #a31a1a;">
+                        Main Section (Required Description)
+                    </h3>
+                    <div>
+                        <label for="heading1" class="block text-sm font-semibold mb-1 text-gray-700 font-sans">
+                            Heading 1 <span class="text-gray-400 font-normal">(e.g., Overview or Timeline of Events)</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="heading1"
+                            placeholder="e.g., Timeline of Events (leave blank for intro paragraph)"
+                            class="w-full px-3 py-2 border border-[#cfc5b4] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#d4af37] text-sm sm:text-base"
+                        >
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                            <label for="desc1" class="block text-sm font-semibold text-gray-700 font-sans">
+                                Description 1 <span class="text-red-700">*</span>
+                            </label>
+                            <div class="flex items-center gap-1" data-fmt-target="desc1">
+                                <button type="button" data-fmt="bold" class="fmt-btn px-2 py-0.5 rounded text-xs font-bold cursor-pointer" title="Bold">B</button>
+                                <button type="button" data-fmt="italic" class="fmt-btn px-2 py-0.5 rounded text-xs italic cursor-pointer" title="Italic">I</button>
+                                <button type="button" data-fmt="bullet" class="fmt-btn px-2 py-0.5 rounded text-xs cursor-pointer" title="Bullet list">• Bullet</button>
+                            </div>
+                        </div>
+                        <textarea
+                            id="desc1"
+                            rows="4"
+                            required
+                            placeholder="Paste the description here. Supports &lt;b&gt;bold&lt;/b&gt;, &lt;i&gt;italic&lt;/i&gt;, **bold**, *italic*, and • / - bullet lines."
+                            class="w-full px-3 py-2 border border-[#cfc5b4] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#d4af37] text-sm sm:text-base"
+                        ></textarea>
+                    </div>
+                </div>
+
+                <!-- Optional Section 2 -->
+                <div class="section-card rounded-lg p-4 space-y-3 bg-[#fdfbf7]">
+                    <h3 class="font-bold text-sm sm:text-base" style="color: #a31a1a;">
+                        Section 2 <span class="text-xs font-normal text-gray-500 font-sans">(Optional)</span>
+                    </h3>
+                    <div>
+                        <label for="heading2" class="block text-sm font-semibold mb-1 text-gray-700 font-sans">Optional Heading</label>
+                        <input
+                            type="text"
+                            id="heading2"
+                            placeholder="e.g., Scientific Investigation"
+                            class="w-full px-3 py-2 border border-[#cfc5b4] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37] text-sm sm:text-base"
+                        >
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                            <label for="desc2" class="block text-sm font-semibold text-gray-700 font-sans">Optional Description</label>
+                            <div class="flex items-center gap-1" data-fmt-target="desc2">
+                                <button type="button" data-fmt="bold" class="fmt-btn px-2 py-0.5 rounded text-xs font-bold cursor-pointer" title="Bold">B</button>
+                                <button type="button" data-fmt="italic" class="fmt-btn px-2 py-0.5 rounded text-xs italic cursor-pointer" title="Italic">I</button>
+                                <button type="button" data-fmt="bullet" class="fmt-btn px-2 py-0.5 rounded text-xs cursor-pointer" title="Bullet list">• Bullet</button>
+                            </div>
+                        </div>
+                        <textarea
+                            id="desc2"
+                            rows="3"
+                            placeholder="Leave blank if not needed. Use • or - at the start of lines for bullet points."
+                            class="w-full px-3 py-2 border border-[#cfc5b4] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37] text-sm sm:text-base"
+                        ></textarea>
+                    </div>
+                </div>
+
+                <!-- Optional Section 3 -->
+                <div class="section-card rounded-lg p-4 space-y-3 bg-[#fdfbf7]">
+                    <h3 class="font-bold text-sm sm:text-base" style="color: #a31a1a;">
+                        Section 3 <span class="text-xs font-normal text-gray-500 font-sans">(Optional)</span>
+                    </h3>
+                    <div>
+                        <label for="heading3" class="block text-sm font-semibold mb-1 text-gray-700 font-sans">Optional Heading</label>
+                        <input
+                            type="text"
+                            id="heading3"
+                            placeholder="e.g., Church Recognition &amp; Stance"
+                            class="w-full px-3 py-2 border border-[#cfc5b4] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37] text-sm sm:text-base"
+                        >
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                            <label for="desc3" class="block text-sm font-semibold text-gray-700 font-sans">Optional Description</label>
+                            <div class="flex items-center gap-1" data-fmt-target="desc3">
+                                <button type="button" data-fmt="bold" class="fmt-btn px-2 py-0.5 rounded text-xs font-bold cursor-pointer" title="Bold">B</button>
+                                <button type="button" data-fmt="italic" class="fmt-btn px-2 py-0.5 rounded text-xs italic cursor-pointer" title="Italic">I</button>
+                                <button type="button" data-fmt="bullet" class="fmt-btn px-2 py-0.5 rounded text-xs cursor-pointer" title="Bullet list">• Bullet</button>
+                            </div>
+                        </div>
+                        <textarea
+                            id="desc3"
+                            rows="3"
+                            placeholder="Leave blank if not needed."
+                            class="w-full px-3 py-2 border border-[#cfc5b4] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37] text-sm sm:text-base"
+                        ></textarea>
+                    </div>
+                </div>
+
+                <!-- Optional Section 4 -->
+                <div class="section-card rounded-lg p-4 space-y-3 bg-[#fdfbf7]">
+                    <h3 class="font-bold text-sm sm:text-base" style="color: #a31a1a;">
+                        Section 4 <span class="text-xs font-normal text-gray-500 font-sans">(Optional)</span>
+                    </h3>
+                    <div>
+                        <label for="heading4" class="block text-sm font-semibold mb-1 text-gray-700 font-sans">Optional Heading</label>
+                        <input
+                            type="text"
+                            id="heading4"
+                            placeholder="e.g., Pastoral Impact"
+                            class="w-full px-3 py-2 border border-[#cfc5b4] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37] text-sm sm:text-base"
+                        >
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                            <label for="desc4" class="block text-sm font-semibold text-gray-700 font-sans">Optional Description</label>
+                            <div class="flex items-center gap-1" data-fmt-target="desc4">
+                                <button type="button" data-fmt="bold" class="fmt-btn px-2 py-0.5 rounded text-xs font-bold cursor-pointer" title="Bold">B</button>
+                                <button type="button" data-fmt="italic" class="fmt-btn px-2 py-0.5 rounded text-xs italic cursor-pointer" title="Italic">I</button>
+                                <button type="button" data-fmt="bullet" class="fmt-btn px-2 py-0.5 rounded text-xs cursor-pointer" title="Bullet list">• Bullet</button>
+                            </div>
+                        </div>
+                        <textarea
+                            id="desc4"
+                            rows="3"
+                            placeholder="Leave blank if not needed."
+                            class="w-full px-3 py-2 border border-[#cfc5b4] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37] text-sm sm:text-base"
+                        ></textarea>
+                    </div>
+                </div>
+
+                <!-- Dynamic Extra Sections (Section 5, 6, ...) -->
+                <div id="extraSectionsContainer" class="space-y-4"></div>
+                <button
+                    type="button"
+                    id="addSectionBtn"
+                    class="inline-flex items-center gap-1.5 text-sm font-bold px-3.5 py-2 rounded-lg theme-btn-secondary font-sans cursor-pointer"
+                >
+                    + Add Section
+                </button>
+
+                <!-- SEO, Meta Tags & Script Options -->
+                <div class="section-card rounded-lg p-4 space-y-3 bg-[#fdfbf7]" style="border-left-color: #d4af37;">
+                    <h3 class="font-bold text-sm sm:text-base" style="color: #630e10;">
+                        SEO, Meta Tags &amp; Script Options
+                    </h3>
+                    <div>
+                        <label for="metaDescription" class="block text-xs font-semibold text-gray-700 font-sans mb-1">
+                            Meta Description <span class="text-gray-400 font-normal">(Optional)</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="metaDescription"
+                            placeholder="Concise summary for search engines (defaults to miracle description)"
+                            class="w-full px-3 py-2 border border-[#cfc5b4] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37] text-xs sm:text-sm font-sans"
+                        >
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="metaKeywords" class="block text-xs font-semibold text-gray-700 font-sans mb-1">
+                                Meta Keywords <span class="text-gray-400 font-normal">(Optional)</span>
+                            </label>
+                            <input
+                                type="text"
+                                id="metaKeywords"
+                                placeholder="eucharistic miracle, catholicism, host"
+                                class="w-full px-3 py-2 border border-[#cfc5b4] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37] text-xs sm:text-sm font-sans"
+                            >
+                        </div>
+                        <div>
+                            <label for="canonicalUrl" class="block text-xs font-semibold text-gray-700 font-sans mb-1">
+                                Canonical URL <span class="text-gray-400 font-normal">(Optional)</span>
+                            </label>
+                            <input
+                                type="text"
+                                id="canonicalUrl"
+                                placeholder="https://catholicismus.github.io/cuilapa.html"
+                                class="w-full px-3 py-2 border border-[#cfc5b4] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37] text-xs sm:text-sm font-sans"
+                            >
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 font-sans text-xs text-gray-700">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="optOpenGraph" checked class="accent-[#630e10]">
+                            <span>OpenGraph tags</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="optJsonLd" checked class="accent-[#630e10]">
+                            <span>JSON-LD schema</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="optMainJs" checked class="accent-[#630e10]">
+                            <span>Include <code>main.js</code></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Submit & Clear Buttons -->
+                <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                    <button
+                        type="submit"
+                        class="flex-1 theme-btn font-bold py-3 px-5 rounded-lg text-base shadow-md cursor-pointer"
+                    >
+                        ✨ Generate Website HTML
+                    </button>
+                    <button
+                        type="button"
+                        id="resetBtn"
+                        class="sm:w-auto px-5 py-3 rounded-lg border border-gray-300 text-gray-700 bg-gray-50 hover:bg-gray-100 font-sans text-sm font-semibold cursor-pointer"
+                    >
+                        Clear Form
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- RIGHT COLUMN: Generated Code & Live Preview -->
+        <section class="lg:col-span-6 bg-white rounded-xl shadow-md border border-[#ddd4c5] p-5 sm:p-6 lg:sticky lg:top-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e5dec9] pb-3 mb-4">
+                <h2 class="text-xl font-bold" style="color: #630e10;">2. Generated Website</h2>
+                <div class="flex rounded-lg overflow-hidden border border-[#d6cbb8] font-sans text-sm font-semibold self-start">
+                    <button type="button" id="tabCode" class="px-4 py-1.5 tab-active cursor-pointer">HTML Code</button>
+                    <button type="button" id="tabPreview" class="px-4 py-1.5 tab-inactive cursor-pointer">Live Preview</button>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2.5 mb-4">
+                <button
+                    type="button"
+                    id="copyBtn"
+                    class="theme-btn px-4 py-2 rounded-lg text-sm font-bold font-sans cursor-pointer inline-flex items-center gap-1.5"
+                >
+                    📋 Copy Code
+                </button>
+                <button
+                    type="button"
+                    id="downloadBtn"
+                    class="theme-btn-secondary px-4 py-2 rounded-lg text-sm font-bold font-sans cursor-pointer inline-flex items-center gap-1.5"
+                >
+                    ⬇ Download <span id="suggestedFileName">.html</span>
+                </button>
+            </div>
+
+            <!-- Code Panel -->
+            <div id="codePanel">
+                <textarea
+                    id="codeOutput"
+                    readonly
+                    rows="20"
+                    placeholder="Fill out the form on the left and click 'Generate Website HTML'..."
+                    class="code-output w-full p-4 rounded-lg border border-[#3a332c] focus:outline-none resize-y"
+                ></textarea>
+            </div>
+
+            <!-- Live Preview Panel -->
+            <div id="previewPanel" class="hidden">
+                <div class="border-2 border-[#d6cbb8] rounded-lg overflow-hidden bg-[#f4f1ea]">
+                    <iframe
+                        id="previewFrame"
+                        title="Live Miracle Page Preview"
+                        class="w-full h-[540px] bg-[#f4f1ea]"
+                        sandbox="allow-same-origin"
+                    ></iframe>
+                </div>
+                <p class="text-xs text-gray-500 mt-2 font-sans">
+                    Uploaded images preview locally here; filename-only entries show a clean placeholder if not yet in your GitHub folder.
+                </p>
+            </div>
+
+            <!-- Console Log Box -->
+            <div id="consoleLog" class="mt-4 bg-[#1e1b18] border border-[#630e10] rounded-lg p-3 text-xs font-mono text-[#d4af37] space-y-1 max-h-28 overflow-y-auto">
+                <div>[SYS] Compiler ready. Waiting for payload...</div>
+            </div>
+
+            <!-- Helper Reminder for Eucharist.html -->
+            <div class="mt-5 p-3.5 rounded-lg bg-[#fdf8ec] border border-[#e6d3a3] text-xs sm:text-sm font-sans text-[#5c4318]">
+                <strong>Quick Tip:</strong> After downloading <code id="tipFileName" class="font-bold">miracle.html</code>, upload it and your images to GitHub, then add this link inside <code>Eucharist.html</code>:
+                <div class="mt-2 bg-white border border-[#e6d3a3] rounded p-2 font-mono text-xs break-all" id="eucharistLinkSnippet">
+                    &lt;li&gt;&lt;a href="miracle.html"&gt;• Miracle Name&lt;/a&gt;&lt;/li&gt;
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-5 text-xs text-gray-600 font-sans border-t border-[#e2dacb] mt-6">
+        Catholicismus Eucharistic Miracles Page Builder &bull; Built for easy GitHub Pages publishing
+    </footer>
+
+    <!-- Toast Notification (replaces alert) -->
+    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#630e10] text-[#d4af37] border border-[#d4af37] px-5 py-2.5 rounded-full shadow-lg text-sm font-bold font-sans z-50 toast">
+        Copied!
+    </div>
+
+    <script>
+        (function () {
+            const form = document.getElementById('generatorForm');
+            const imageList = document.getElementById('imageList');
+            const addImageBtn = document.getElementById('addImageBtn');
+            const extraSectionsContainer = document.getElementById('extraSectionsContainer');
+            const addSectionBtn = document.getElementById('addSectionBtn');
+            const codeOutput = document.getElementById('codeOutput');
+            const previewFrame = document.getElementById('previewFrame');
+            const copyBtn = document.getElementById('copyBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const loadExampleBtn = document.getElementById('loadExampleBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const tabCode = document.getElementById('tabCode');
+            const tabPreview = document.getElementById('tabPreview');
+            const codePanel = document.getElementById('codePanel');
+            const previewPanel = document.getElementById('previewPanel');
+            const suggestedFileName = document.getElementById('suggestedFileName');
+            const tipFileName = document.getElementById('tipFileName');
+            const eucharistLinkSnippet = document.getElementById('eucharistLinkSnippet');
+            const toast = document.getElementById('toast');
+            const consoleLog = document.getElementById('consoleLog');
+
+            const metaDescription = document.getElementById('metaDescription');
+            const metaKeywords = document.getElementById('metaKeywords');
+            const canonicalUrl = document.getElementById('canonicalUrl');
+            const optOpenGraph = document.getElementById('optOpenGraph');
+            const optJsonLd = document.getElementById('optJsonLd');
+            const optMainJs = document.getElementById('optMainJs');
+
+            let toastTimer = null;
+            function showToast(message) {
+                toast.textContent = message;
+                toast.classList.remove('hidden');
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 2600);
+            }
+
+            function logLine(text, color = '#d4af37') {
+                if (!consoleLog) return;
+                const line = document.createElement('div');
+                const ts = new Date().toTimeString().split(' ')[0];
+                line.style.color = color;
+                line.textContent = `[${ts}] ${text}`;
+                consoleLog.appendChild(line);
+                consoleLog.scrollTop = consoleLog.scrollHeight;
+            }
+
+            // Safely escape HTML special characters in user text
+            function escapeHtml(text) {
+                return String(text || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function sanitizeUrl(url) {
+                const trimmed = String(url || '').trim();
+                return /^https?:\/\//i.test(trimmed) ? trimmed : '';
+            }
+
+            // Tokenize inline <b>/<strong>, <i>/<em>, **bold**, and *italic* BEFORE escapeHtml
+            function formatInline(raw) {
+                const tokens = [];
+                const stash = (html) => {
+                    const id = `@@TOK${tokens.length}@@`;
+                    tokens.push(html);
+                    return id;
+                };
+
+                let text = String(raw || '')
+                    .replace(/<(b|strong)>([\s\S]*?)<\/\1>/gi, (_, __, inner) =>
+                        stash(`<strong>${escapeHtml(inner)}</strong>`)
+                    )
+                    .replace(/<(i|em)>([\s\S]*?)<\/\1>/gi, (_, __, inner) =>
+                        stash(`<em>${escapeHtml(inner)}</em>`)
+                    );
+
+                text = escapeHtml(text);
+
+                text = text
+                    .replace(/\*\*([^*\n]+)\*\*/g, (_, inner) => stash(`<strong>${inner}</strong>`))
+                    .replace(/\*([^*\n]+)\*/g, (_, inner) => stash(`<em>${inner}</em>`));
+
+                return text.replace(/@@TOK(\d+)@@/g, (_, idx) => tokens[Number(idx)]);
+            }
+
+            // Build clean filename slug (e.g., "Cuilapa, 2026" -> "cuilapa.html")
+            function buildFileName(name) {
+                const base = (name || 'miracle').split(',')[0].trim();
+                const slug = base.toLowerCase().replace(/[^a-z0-9]+/g, '').trim() || 'miracle';
+                return slug + '.html';
+            }
+
+            // Add an image row supporting filename, optional alt text, and optional local file upload
+            function addImageRow(value = '', altValue = '') {
+                const row = document.createElement('div');
+                row.className = 'image-row p-2.5 rounded-lg bg-[#fdfbf7] border border-[#e5dec9] space-y-2';
+                row.dataset.previewUrl = '';
+
+                const topRow = document.createElement('div');
+                topRow.className = 'flex flex-col sm:flex-row items-stretch sm:items-center gap-2';
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.value = value;
+                input.placeholder = 'e.g., image.jpg';
+                input.className = 'image-name-input flex-1 px-3 py-2 border border-[#cfc5b4] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37] text-sm font-sans';
+
+                const altInput = document.createElement('input');
+                altInput.type = 'text';
+                altInput.value = altValue;
+                altInput.placeholder = 'Alt text (optional)';
+                altInput.className = 'image-alt-input flex-1 px-3 py-2 border border-[#cfc5b4] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37] text-sm font-sans';
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.title = 'Remove image';
+                removeBtn.textContent = '✕';
+                removeBtn.className = 'px-3 py-2 rounded-lg border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 text-sm font-bold cursor-pointer self-end sm:self-auto';
+                removeBtn.addEventListener('click', () => {
+                    if (imageList.children.length > 1) {
+                        row.remove();
+                    } else {
+                        input.value = '';
+                        altInput.value = '';
+                        fileInput.value = '';
+                        row.dataset.previewUrl = '';
+                    }
+                    if (codeOutput.value.trim()) updateOutput(true);
+                });
+
+                topRow.appendChild(input);
+                topRow.appendChild(altInput);
+                topRow.appendChild(removeBtn);
+
+                const fileRow = document.createElement('div');
+                fileRow.className = 'flex items-center justify-between gap-2 text-xs font-sans text-gray-600';
+
+                const fileInput = document.createElement('input');
+                fileInput.type = 'file';
+                fileInput.accept = 'image/*';
+                fileInput.className = 'image-file-input text-xs text-gray-600 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border file:border-[#630e10] file:bg-white file:text-[#630e10] file:font-semibold hover:file:bg-[#fdf6e7] cursor-pointer';
+
+                fileInput.addEventListener('change', () => {
+                    const file = fileInput.files && fileInput.files[0];
+                    if (!file) return;
+                    input.value = file.name;
+                    if (!altInput.value.trim()) {
+                        altInput.value = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+                    }
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        row.dataset.previewUrl = typeof reader.result === 'string' ? reader.result : '';
+                        logLine(`Loaded local preview for ${file.name}`, '#86efac');
+                        if (codeOutput.value.trim()) updateOutput(true);
+                    };
+                    reader.readAsDataURL(file);
+                });
+
+                fileRow.appendChild(fileInput);
+                row.appendChild(topRow);
+                row.appendChild(fileRow);
+                imageList.appendChild(row);
+            }
+
+            // Format multiline description into <p> and <ul><li> blocks with safe inline formatting
+            function formatDescription(rawText, indent = '        ') {
+                const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                if (lines.length === 0) return '';
+
+                let html = '';
+                let inList = false;
+
+                lines.forEach((line) => {
+                    const isBullet = /^([•\-*]\s*)/.test(line);
+                    if (isBullet) {
+                        if (!inList) {
+                            html += `${indent}<ul style="line-height: 1.6;">\n`;
+                            inList = true;
+                        }
+                        const cleanItem = formatInline(line.replace(/^([•\-*]\s*)/, ''));
+                        html += `${indent}    <li>${cleanItem}</li>\n`;
+                    } else {
+                        if (inList) {
+                            html += `${indent}</ul>\n\n`;
+                            inList = false;
+                        }
+                        html += `${indent}<p style="line-height: 1.6; font-size: 17px;">\n${indent}    ${formatInline(line)}\n${indent}</p>\n\n`;
+                    }
+                });
+
+                if (inList) {
+                    html += `${indent}</ul>\n\n`;
+                }
+
+                return html;
+            }
+
+            function bindFormattingToolbar(bar) {
+                const target = document.getElementById(bar.dataset.fmtTarget);
+                if (!target) return;
+                bar.querySelectorAll('button[data-fmt]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const fmt = btn.dataset.fmt;
+                        const start = target.selectionStart || 0;
+                        const end = target.selectionEnd || 0;
+                        const val = target.value;
+                        const sel = val.slice(start, end);
+                        let insert = '';
+
+                        if (fmt === 'bold') {
+                            insert = `<b>${sel || 'bold text'}</b>`;
+                        } else if (fmt === 'italic') {
+                            insert = `<i>${sel || 'italic text'}</i>`;
+                        } else if (fmt === 'bullet') {
+                            if (sel) {
+                                insert = sel.split(/\r?\n/).map(l => l.trim() ? `• ${l.replace(/^([•\-*]\s*)/, '')}` : '').join('\n');
+                            } else {
+                                const prefix = start > 0 && val[start - 1] !== '\n' ? '\n' : '';
+                                insert = `${prefix}• `;
+                            }
+                        }
+
+                        target.value = val.slice(0, start) + insert + val.slice(end);
+                        target.focus();
+                        target.selectionStart = start + insert.length;
+                        target.selectionEnd = start + insert.length;
+                        if (codeOutput.value.trim()) updateOutput(true);
+                    });
+                });
+            }
+
+            function renumberExtraSections() {
+                if (!extraSectionsContainer) return;
+                Array.from(extraSectionsContainer.querySelectorAll('.extra-section-card')).forEach((card, i) => {
+                    const num = 5 + i;
+                    const descId = `extraDesc${num}`;
+                    const titleEl = card.querySelector('.extra-section-title');
+                    const headingLabel = card.querySelector('.extra-heading-label');
+                    const descLabel = card.querySelector('.extra-desc-label');
+                    const toolbar = card.querySelector('[data-fmt-target]');
+                    const textarea = card.querySelector('textarea');
+
+                    if (titleEl) {
+                        titleEl.innerHTML = `Section ${num} <span class="text-xs font-normal text-gray-500 font-sans">(Optional)</span>`;
+                    }
+                    if (headingLabel) headingLabel.setAttribute('for', `extraHeading${num}`);
+                    if (descLabel) descLabel.setAttribute('for', descId);
+                    if (textarea) textarea.id = descId;
+                    if (toolbar) toolbar.dataset.fmtTarget = descId;
+                });
+            }
+
+            function addExtraSection(headingVal = '', descVal = '') {
+                if (!extraSectionsContainer) return;
+                const num = 5 + extraSectionsContainer.querySelectorAll('.extra-section-card').length;
+                const descId = `extraDesc${num}`;
+
+                const card = document.createElement('div');
+                card.className = 'extra-section-card section-card rounded-lg p-4 space-y-3 bg-[#fdfbf7]';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="extra-section-title font-bold text-sm sm:text-base" style="color: #a31a1a;">
+                            Section ${num} <span class="text-xs font-normal text-gray-500 font-sans">(Optional)</span>
+                        </h3>
+                        <button type="button" class="remove-extra-section text-xs font-sans font-bold px-2.5 py-1 rounded border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 cursor-pointer">
+                            Remove
+                        </button>
+                    </div>
+                    <div>
+                        <label class="extra-heading-label block text-sm font-semibold mb-1 text-gray-700 font-sans">Optional Heading</label>
+                        <input
+                            type="text"
+                            class="extra-heading-input w-full px-3 py-2 border border-[#cfc5b4] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37] text-sm sm:text-base"
+                            placeholder="Optional heading"
+                        >
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                            <label class="extra-desc-label block text-sm font-semibold text-gray-700 font-sans">Optional Description</label>
+                            <div class="flex items-center gap-1" data-fmt-target="${descId}">
+                                <button type="button" data-fmt="bold" class="fmt-btn px-2 py-0.5 rounded text-xs font-bold cursor-pointer" title="Bold">B</button>
+                                <button type="button" data-fmt="italic" class="fmt-btn px-2 py-0.5 rounded text-xs italic cursor-pointer" title="Italic">I</button>
+                                <button type="button" data-fmt="bullet" class="fmt-btn px-2 py-0.5 rounded text-xs cursor-pointer" title="Bullet list">• Bullet</button>
+                            </div>
+                        </div>
+                        <textarea
+                            id="${descId}"
+                            rows="3"
+                            placeholder="Leave blank if not needed. Use • or - at the start of lines for bullet points."
+                            class="extra-desc-input w-full px-3 py-2 border border-[#cfc5b4] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37] text-sm sm:text-base"
+                        ></textarea>
+                    </div>
+                `;
+
+                const headingInput = card.querySelector('.extra-heading-input');
+                const descInput = card.querySelector('.extra-desc-input');
+                headingInput.value = headingVal;
+                descInput.value = descVal;
+
+                const toolbar = card.querySelector('[data-fmt-target]');
+                if (toolbar) bindFormattingToolbar(toolbar);
+
+                card.querySelector('.remove-extra-section').addEventListener('click', () => {
+                    card.remove();
+                    renumberExtraSections();
+                    if (codeOutput.value.trim()) updateOutput(true);
+                    logLine('Removed extra section.', '#fca5a5');
+                });
+
+                extraSectionsContainer.appendChild(card);
+            }
+
+            // Generate the full HTML document string
+            function generateHTML(forPreview = false) {
+                const name = document.getElementById('miracleName').value.trim();
+                const images = Array.from(document.querySelectorAll('.image-row'))
+                    .map(row => ({
+                        src: row.querySelector('.image-name-input').value.trim(),
+                        alt: row.querySelector('.image-alt-input').value.trim(),
+                        previewUrl: row.dataset.previewUrl || ''
+                    }))
+                    .filter(img => img.src !== '' || (forPreview && img.previewUrl !== ''));
+
+                const extraSections = extraSectionsContainer
+                    ? Array.from(extraSectionsContainer.querySelectorAll('.extra-section-card')).map(card => ({
+                        heading: card.querySelector('.extra-heading-input').value.trim(),
+                        desc: card.querySelector('.extra-desc-input').value.trim()
+                    }))
+                    : [];
+
+                const sections = [
+                    {
+                        heading: document.getElementById('heading1').value.trim(),
+                        desc: document.getElementById('desc1').value.trim()
+                    },
+                    {
+                        heading: document.getElementById('heading2').value.trim(),
+                        desc: document.getElementById('desc2').value.trim()
+                    },
+                    {
+                        heading: document.getElementById('heading3').value.trim(),
+                        desc: document.getElementById('desc3').value.trim()
+                    },
+                    {
+                        heading: document.getElementById('heading4').value.trim(),
+                        desc: document.getElementById('desc4').value.trim()
+                    },
+                    ...extraSections
+                ].filter(s => s.heading !== '' || s.desc !== '');
+
+                const safeTitle = escapeHtml(name || 'Eucharistic Miracle');
+                const plainDesc = (document.getElementById('desc1').value || '').replace(/<[^>]+>/g, '').replace(/[*_#`]/g, '').trim();
+                const descMeta = escapeHtml(metaDescription.value.trim() || plainDesc.slice(0, 160) || safeTitle);
+                const keywordsVal = metaKeywords.value.trim();
+                const validCanon = sanitizeUrl(canonicalUrl.value.trim());
+
+                const seoLines = [];
+                if (!forPreview) {
+                    seoLines.push(`    <meta name="description" content="${descMeta}">`);
+                    if (keywordsVal) {
+                        seoLines.push(`    <meta name="keywords" content="${escapeHtml(keywordsVal)}">`);
+                    }
+                    if (validCanon) {
+                        seoLines.push(`    <link rel="canonical" href="${escapeHtml(validCanon)}">`);
+                    }
+                    if (optOpenGraph.checked) {
+                        seoLines.push(`    <meta property="og:title" content="Eucharistic Miracle - ${safeTitle}">`);
+                        seoLines.push(`    <meta property="og:description" content="${descMeta}">`);
+                        seoLines.push(`    <meta property="og:type" content="article">`);
+                        if (validCanon) {
+                            seoLines.push(`    <meta property="og:url" content="${escapeHtml(validCanon)}">`);
+                        }
+                    }
+                    if (optJsonLd.checked) {
+                        const schema = JSON.stringify({
+                            '@context': 'https://schema.org',
+                            '@type': 'Article',
+                            headline: name || 'Eucharistic Miracle',
+                            description: metaDescription.value.trim() || plainDesc.slice(0, 160) || ''
+                        });
+                        seoLines.push(`    <script type="application/ld+json">${schema}<\/script>`);
+                    }
+                }
+                const seoBlock = seoLines.length ? seoLines.join('\n') + '\n' : '';
+
+                let imagesHtml = '';
+                if (images.length > 0) {
+                    imagesHtml = `        <div style="text-align: center; margin-bottom: 20px;">\n`;
+                    images.forEach((img, idx) => {
+                        const mb = idx < images.length - 1 ? ' margin-bottom: 15px;' : '';
+                        const safeImg = escapeHtml(img.src || 'uploaded-image');
+                        const safeAlt = escapeHtml(img.alt || name || 'Eucharistic Miracle');
+                        const srcAttr = (forPreview && img.previewUrl) ? img.previewUrl : safeImg;
+                        const onErrorAttr = forPreview
+                            ? ` onerror="this.style.display='none'; var n=this.nextElementSibling; if(n) n.style.display='block';"`
+                            : '';
+                        const fallbackDiv = forPreview
+                            ? `\n            <div style="display:none; width:100%; max-width:500px; margin:0 auto${mb ? ' ' + mb : ''}; padding:18px; border:1px dashed #b5aa97; border-radius:4px; background:transparent; color:#5c5346; font-size:13px;">Image preview unavailable: ${safeImg}</div>`
+                            : '';
+                        imagesHtml += `            <img src="${srcAttr}" alt="${safeAlt}" style="width: 100%; max-width: 500px; height: auto; border: 5px solid #a31a1a;${mb}"${onErrorAttr}>${fallbackDiv}\n`;
+                    });
+                    imagesHtml += `        </div>\n\n`;
+                }
+
+                let sectionsHtml = '';
+                sections.forEach((sec) => {
+                    if (sec.heading) {
+                        sectionsHtml += `        <h2 style="color: #a31a1a;">${escapeHtml(sec.heading)}</h2>\n`;
+                    }
+                    if (sec.desc) {
+                        sectionsHtml += formatDescription(sec.desc, '        ');
+                    }
+                });
+
+                const mainScriptTag = (!forPreview && optMainJs.checked) ? `    <script src="main.js" defer><\/script>\n` : '';
+
+                return `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eucharistic Miracle - ${safeTitle}</title>
+${seoBlock}${mainScriptTag}</head>
+
+<body style="font-family: 'Georgia', serif; background-color: #f4f1ea; margin: 0; padding: 0; color: #333;">
+
+    <div style="text-align: center; padding: 20px; background-color: #630e10; border-bottom: 5px solid #d4af37; color: white;">
+        <h1 style="margin: 10px 0;">${safeTitle}</h1>
+        <a href="Eucharist.html" style="color: #d4af37; text-decoration: none;">← Back to Miracles</a>
+    </div>
+
+    <div style="max-width: 800px; margin: 20px auto; background-color: #fff; padding: 30px; border-radius: 5px; border: 1px solid #ddd;">
+
+${imagesHtml}${sectionsHtml.trimEnd()}
+
+    </div>
+
+</body>
+</html>`;
+            }
+
+            // Update code box, preview iframe, and filename helpers
+            function updateOutput(silent = false) {
+                const name = document.getElementById('miracleName').value.trim();
+                const fileName = buildFileName(name);
+                const finalHtml = generateHTML(false);
+                const previewHtml = generateHTML(true);
+
+                codeOutput.value = finalHtml;
+                previewFrame.srcdoc = previewHtml;
+                suggestedFileName.textContent = fileName;
+                tipFileName.textContent = fileName;
+                eucharistLinkSnippet.textContent = `<li><a href="${fileName}">• ${name || 'Miracle Name'}</a></li>`;
+                if (!silent) {
+                    logLine(`BUILD OK -> ${fileName} (${finalHtml.length} bytes)`, '#86efac');
+                }
+            }
+
+            // Quick formatting toolbars above descriptions
+            document.querySelectorAll('[data-fmt-target]').forEach(bindFormattingToolbar);
+
+            if (addSectionBtn) {
+                addSectionBtn.addEventListener('click', () => {
+                    addExtraSection('', '');
+                    const count = extraSectionsContainer ? extraSectionsContainer.querySelectorAll('.extra-section-card').length : 0;
+                    logLine(`Added Section ${4 + count}.`);
+                });
+            }
+
+            // Form submit
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                updateOutput();
+                showToast('HTML Generated Successfully!');
+            });
+
+            // Add initial image row
+            addImageRow('', '');
+
+            // Add another image filename button
+            addImageBtn.addEventListener('click', () => {
+                addImageRow('', '');
+                logLine('Appended image slot.');
+            });
+
+            // Tab switching
+            tabCode.addEventListener('click', () => {
+                codePanel.classList.remove('hidden');
+                previewPanel.classList.add('hidden');
+                tabCode.className = 'px-4 py-1.5 tab-active cursor-pointer';
+                tabPreview.className = 'px-4 py-1.5 tab-inactive cursor-pointer';
+            });
+
+            tabPreview.addEventListener('click', () => {
+                codePanel.classList.add('hidden');
+                previewPanel.classList.remove('hidden');
+                tabPreview.className = 'px-4 py-1.5 tab-active cursor-pointer';
+                tabCode.className = 'px-4 py-1.5 tab-inactive cursor-pointer';
+                if (!codeOutput.value) {
+                    updateOutput(true);
+                }
+            });
+
+            // Copy code using document.execCommand for reliable iframe compatibility
+            copyBtn.addEventListener('click', () => {
+                if (!codeOutput.value.trim()) {
+                    showToast('Generate the HTML first!');
+                    return;
+                }
+                codeOutput.select();
+                codeOutput.setSelectionRange(0, codeOutput.value.length);
+                try {
+                    document.execCommand('copy');
+                    const originalText = copyBtn.textContent;
+                    copyBtn.textContent = '✓ Copied!';
+                    showToast('HTML code copied to clipboard!');
+                    logLine('Copied HTML to clipboard.', '#86efac');
+                    setTimeout(() => { copyBtn.textContent = originalText; }, 1800);
+                } catch (err) {
+                    showToast('Select the code box and press Ctrl+C');
+                }
+            });
+
+            // Download .html file
+            downloadBtn.addEventListener('click', () => {
+                if (!codeOutput.value.trim()) {
+                    showToast('Generate the HTML first!');
+                    return;
+                }
+                const fileName = buildFileName(document.getElementById('miracleName').value.trim());
+                const blob = new Blob([codeOutput.value], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast(`Downloaded ${fileName}`);
+                logLine(`Exported file: ${fileName}`, '#d4af37');
+            });
+
+            // Load Example (Cuilapa, 2026)
+            loadExampleBtn.addEventListener('click', () => {
+                document.getElementById('miracleName').value = 'Cuilapa, 2026';
+                imageList.innerHTML = '';
+                addImageRow('cuilapa.jpg', 'Cuilapa Eucharistic Miracle Host');
+                addImageRow('cuilapa1.jpg', 'Cathedral of the Child Jesus in Cuilapa');
+                addImageRow('cuilapa2.jpg', 'Close-up of the consecrated Host');
+
+                document.getElementById('heading1').value = '';
+                document.getElementById('desc1').value = 'The reported <b>Cuilapa</b> Eucharistic miracle refers to an alleged Eucharistic manifestation under <i>formal investigation</i> in the Diocese of Santa Rosa de Lima, Guatemala, involving a consecrated host that failed to dissolve in water and developed reddish stains.';
+
+                document.getElementById('heading2').value = 'Timeline of Events';
+                document.getElementById('desc2').value = '• July 30, 2026. A consecrated Host was placed in a glass of water in the rectory chapel of the Cathedral of the Child Jesus to dissolve naturally.\n• August 6, 2026. Witnesses observed the Host remained intact with reddish stains.\n• August 22, 2026. The diocese confirmed the Host was reserved privately and urged prudence and restraint.';
+
+                document.getElementById('heading3').value = 'Current Investigation & Church Stance';
+                document.getElementById('desc3').value = '• Bishop Parra Novo appointed a multidisciplinary panel to examine the Host.\n• Only the Holy See has the authority to declare the event a miracle.';
+
+                document.getElementById('heading4').value = '';
+                document.getElementById('desc4').value = '';
+                if (extraSectionsContainer) extraSectionsContainer.innerHTML = '';
+
+                metaDescription.value = 'Eucharistic miracle report, timeline, and Church investigation for Cuilapa, 2026.';
+                metaKeywords.value = 'Cuilapa, Eucharistic miracle, Guatemala, Catholicismus';
+                canonicalUrl.value = 'https://catholicismus.github.io/cuilapa.html';
+                optOpenGraph.checked = true;
+                optJsonLd.checked = true;
+                optMainJs.checked = true;
+
+                updateOutput();
+                showToast('Loaded Cuilapa, 2026 example!');
+            });
+
+            // Reset form
+            resetBtn.addEventListener('click', () => {
+                form.reset();
+                if (extraSectionsContainer) extraSectionsContainer.innerHTML = '';
+                optOpenGraph.checked = true;
+                optJsonLd.checked = true;
+                optMainJs.checked = true;
+                imageList.innerHTML = '';
+                addImageRow('', '');
+                codeOutput.value = '';
+                previewFrame.srcdoc = '';
+                suggestedFileName.textContent = '.html';
+                tipFileName.textContent = 'miracle.html';
+                eucharistLinkSnippet.textContent = '<li><a href="miracle.html">• Miracle Name</a></li>';
+                showToast('Form cleared');
+                logLine('Cleared input and output buffers.', '#fca5a5');
+            });
+        })();
+    </script>
+</body>
+</html>
